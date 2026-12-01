@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="download-hero">
+  <div class="container download-heading">
+    <span class="section-kicker">ESTUDAMAIS PARA ANDROID</span>
+    <h1>Baixe. Instale. <span class="gradient-text">Evolua.</span></h1>
+    <p>Escolha uma versão do aplicativo para instalar no seu dispositivo Android. As versões são atualizadas conforme novos lançamentos são publicados.</p>
+    <div class="download-platform"><span class="android-dot"></span> Aplicativo Android <span class="platform-divider"></span> Arquivo APK</div>
+  </div>
+</section>
+
+<section class="section versions-section">
+  <div class="container">
+    <div class="versions-topline">
+      <div><span class="section-kicker">CENTRAL DE DOWNLOADS</span><h2>Versões disponíveis</h2></div>
+      {% if releases %}<span class="release-count">{{ releases|length }} {% if releases|length == 1 %}versão{% else %}versões{% endif %} encontrada{% if releases|length != 1 %}s{% endif %}</span>{% endif %}
+    </div>
+
+    {% if not repository_configured %}
+      <div class="state-panel state-setup">
+        <div class="state-icon">⚙</div>
+        <h3>Configure o repositório de versões</h3>
+        <p>O site está pronto para buscar os APKs automaticamente. Falta informar o repositório público do GitHub na variável de ambiente <code>GITHUB_REPOSITORY</code>, no formato <code>usuario/repositorio</code>.</p>
+      </div>
+    {% elif release_error %}
+      <div class="state-panel state-error">
+        <div class="state-icon">!</div><h3>Não foi possível carregar as versões</h3><p>{{ release_error }}</p>
+      </div>
+    {% elif not releases %}
+      <div class="state-panel">
+        <div class="state-icon">↓</div><h3>Nenhuma versão publicada ainda</h3><p>Assim que uma versão do EstudaMais for publicada no GitHub Releases com um arquivo APK anexado, ela aparecerá automaticamente nesta página.</p>
+      </div>
+    {% else %}
+      <div class="release-filters" role="group" aria-label="Filtrar versões">
+        <button class="filter-button is-active" type="button" data-filter="all">Todas</button>
+        <button class="filter-button" type="button" data-filter="stable">Estáveis</button>
+        <button class="filter-button" type="button" data-filter="preview">Pré-lançamentos</button>
+      </div>
+      <div class="release-list" id="release-list">
+        {% set release_state = namespace(stable_found=false) %}
+        {% for release in releases %}
+        <article class="release-card" data-release-type="{{ 'preview' if release.is_prerelease else 'stable' }}">
+          <div class="release-main">
+            <div class="release-version-icon">E<span>+</span></div>
+            <div class="release-info">
+              <div class="release-title-row"><h3>{{ release.name }}</h3>{% if not release.is_prerelease and not release_state.stable_found %}<span class="latest-badge">Última estável</span>{% set release_state.stable_found = true %}{% endif %}{% if release.is_prerelease %}<span class="preview-badge">Pré-lançamento</span>{% else %}<span class="stable-badge">Estável</span>{% endif %}</div>
+              <p class="release-tag">{{ release.tag }}{% if release.published_at %}<span>·</span>{{ release.published_at[:10] }}{% endif %}</p>
+              {% if release.notes and release.notes != 'Sem notas de versão.' %}<details class="release-notes"><summary>Ver novidades desta versão</summary><p>{{ release.notes }}</p></details>{% endif %}
+            </div>
+          </div>
+          <div class="release-assets">
+            {% for asset in release.assets %}
+            <a class="button button-download" href="{{ asset.download_url }}" target="_blank" rel="noopener noreferrer" download>
+              <span class="download-arrow" aria-hidden="true">↓</span><span>Baixar APK<small>{{ asset.name }} · {{ asset.size_label }}</small></span>
+            </a>
+            {% endfor %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="install-help">
+      <div class="help-icon">i</div><div><h3>Como instalar o APK?</h3><p>Depois de baixar, abra o arquivo no Android e siga as instruções do sistema. Pode ser necessário autorizar temporariamente a instalação de aplicativos pela origem utilizada para o download. Instale apenas versões disponibilizadas pelos canais oficiais do EstudaMais.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/downloads.js') }}" defer></script>{% endblock %}

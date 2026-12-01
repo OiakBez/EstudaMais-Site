@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: estudamais-site
+    runtime: python
+    buildCommand: pip install -r requirements.txt gunicorn
+    startCommand: gunicorn app:app
+    envVars:
+      - key: GITHUB_REPOSITORY
+        sync: false
